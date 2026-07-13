@@ -1,79 +1,83 @@
-#  WeShuttle - Rider App
+# WeShuttle — Rider Application 🚀
 
-## 1. Link al deploy de producción
-**🔗 https://proyecto-a-rider-weshuttle.vercel.app**
+### 🏢 Plataforma Corporativa de Gestión de Logística y Transporte Distribuido
 
----
+**WeShuttle** es una solución de transporte inteligente diseñada bajo una arquitectura de **microservicios interconectados**. Esta aplicación en particular (`weshuttle-rider`) es el núcleo comercial y operativo del sistema, encargada de la interfaz del pasajero, la administración de destinos, la lógica de reservas y la persistencia de manifiestos operativos.
 
-## 2. Listado de usuarios disponibles
-
-| Perfil | Email | Contraseña | Vistas Accesibles |
-| :--- | :--- | :--- | :--- |
-| **Administrador** | admin+clerk_test@iaw.com | iawuser# | Vista Pública, Mis Viajes, Panel Admin (Destinos, Pasajeros, Reservas) |
-| **Pasajero** | rider+clerk_test@iaw.com | iawuser# | Vista Pública, Mis Viajes |
+El ecosistema completo se integra mediante **comunicación segura Server-to-Server** junto a otros tres microservicios principales (Driver App, Payments App, Feedback App) y una aplicación independiente de analítica de datos.
 
 ---
 
-## 3. Instrucciones para utilizar la aplicación
+## 📸 Interfaz del Sistema (Pasajero & Administración)
 
-1. Ingrese al enlace de producción en Vercel.
-2. Haga clic en el botón **"Ingresar"** en la barra superior.
-3. Inicie sesión (autenticación vía Clerk) utilizando alguna de las credenciales provistas en la tabla anterior.
-4. Dependiendo de la cuenta con la que ingrese, la experiencia y los permisos serán distintos:
-   * **Como Pasajero:** Podrá visualizar su ahorro a favor, crear nuevas reservas de viaje y gestionar su historial personal en la pestaña "Mis Viajes".
-   * **Como Administrador:** Tendrá acceso a todo lo anterior, más un botón exclusivo en la barra superior llamado **"Panel Admin"**. Desde allí podrá gestionar el catálogo de Destinos y acceder a los monitores de auditoría (Directorio de Pasajeros y Trazabilidad Global de Reservas).
+### Vista de Usuario (Dashboard Principal & Reservas)
+Aquí se gestiona el flujo del pasajero corporativo, mostrando métricas en tiempo real de ahorro, viajes completados, control de saldo mediante Clerk Auth y el agendado de nuevas rutas logísticas.
 
----
+| Dashboard General del Pasajero | Módulo de Reserva de Asiento |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/0b479710-00fc-429e-83c5-0044e37ee58f" width="100%" alt="Dashboard Pasajero" /> | <img src="https://github.com/user-attachments/assets/3a372cd5-b8d5-4409-9a38-d8dd85fe9059" width="100%" alt="Módulo Reserva" /> |
 
-## 4. Breve descripción del proyecto
+| Mis Viajes Activos / Historial |
+| :---: |
+| <img src="https://github.com/user-attachments/assets/c5be432b-b247-42b3-90f5-ee29139a45d7" width="100%" alt="Historial" /> |
 
-Aplicación orientada a usuarios finales (pasajeros) para la plataforma B2B de movilidad corporativa WeShuttle. El sistema general busca optimizar el traslado de personal hacia nodos industriales (como el Polo Petroquímico de Bahía Blanca) mediante un modelo de combis (Pools).
+### Panel de Control de Administración (Backoffice)
+El sistema cuenta con un set de interfaces protegidas para administradores que permiten auditar transacciones asíncronas, manejar el pool relacional y gestionar destinos distribuidos.
 
-En este ecosistema, la **Rider App** actúa como la fuente de la verdad para el registro de pasajeros, el catálogo de destinos disponibles y el historial inmutable de las reservas de viaje de los empleados. A su vez, es el origen del manifiesto de pasajeros que consumen las aplicaciones logísticas y de cobro del resto de los microservicios.
+| Monitor Global de Reservas | Directorio de Usuarios de Clerk |
+| :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/450460d0-44a5-4045-93f9-7520f590034b" width="100%" alt="Monitor Reservas" /> | <img src="https://github.com/user-attachments/assets/9f3d4b50-1156-4fa3-9ede-34f94593bf64" width="100%" alt="Usuarios Clerk" /> |
 
----
-
-## 5. Notas y comentarios para la corrección
-
-* **Microservicios y APIs Externas:** Al ser parte de un ecosistema distribuido, la comunicación con la *Driver App*, *Payments App* y *Feedback App* se encuentra **completamente integrada y operativa en tiempo real** con los servidores de producción provistos por los otros equipos (`lib/api.ts`). Se realizan peticiones HTTP reales utilizando tokens de autorización de Clerk y se reciben resultados de pagos y notificaciones de logística a través de Webhooks funcionales en la nube.
-* **Diseño del CRUD y Arquitectura:** El CRUD está distribuido lógicamente. El Administrador de la Rider App gestiona el catálogo de Destinos (U/R) y audita Pasajeros y Reservas, dejando la logística 100% a cargo de la *Driver App*. El Pasajero gestiona sus reservas (C/R/D). No se permite editar una reserva confirmada o crear reservas a mano para proteger el flujo B2B.
-* **Borrado Lógico (Soft Delete):** La cancelación de viajes no elimina físicamente la reserva de la base de datos, sino que actualiza su estado a `CANCELED` para no perder la trazabilidad financiera, las métricas del negocio y el historial visible del usuario.
-* **Inmutabilidad y Snapshots:** La tabla `Reservation` guarda "fotos" (snapshots) del `max_price` de la cotización y de los datos de la unidad asignada, asegurando que el comprobante de viaje del pasajero quede inalterable ante futuros cambios en el sistema.
-* **Seguridad de APIs Propias:** Los endpoints REST internos expuestos se encuentran funcionales para consumo, y han sido validados para responder de acuerdo a los contratos acordados.
+| Base de Datos de Locaciones y Destinos |
+| :---: |
+| <img src="https://github.com/user-attachments/assets/5945793a-1dc0-4f03-abf2-8e11db810368" width="100%" alt="Base de Destinos" /> |
 
 ---
 
-## 6. Mejoras e Implementaciones - Etapa 2
+## 🛠️ Tech Stack (Ecosistema Tecnológico)
 
-En esta etapa hemos robustecido la Rider App, optimizado la experiencia de usuario (UX) mediante micro-animaciones fluidas y asegurado la consistencia operativa en entornos locales y en la nube (Vercel).
-
-### 6.1 Autocompletado de Direcciones (Nominatim API)
-* Implementamos autocompletado en el formulario de reservas utilizando la API pública y abierta de **OpenStreetMap (Nominatim)**.
-* Esto nos permite obtener coordenadas geográficas reales (`lat`, `lng`) y nombres de direcciones normalizados dinámicamente sin depender de APIs de pago como Google Maps.
-
-### 6.2 Notificaciones y Toasts (Robustez y UX)
-* **Soporte de Advertencias (Warning)**: Se incorporó soporte completo para el estado `warning` (avisos como *"Aún sin conductor asignado"*), que anteriormente generaba una caída crítica del renderizado.
-* **Estética y Animación Snappy**: Rediseñamos los tiempos de animación. El Toast entra de forma elástica en **0.45s** (eliminando los 2.5s laggosos de la versión anterior) y se desvanece con escala descendente en **300ms** al cerrarse.
-* **Manejo de Encoding (Mojibake)**: Creamos un decodificador dinámico UTF-8 en el cliente para corregir caracteres mal codificados en redirecciones del servidor, asegurando que las palabras con tildes (`Aún`, `Consultá`) se muestren perfectamente legibles.
-* **Limpieza de URL**: El componente elimina inmediatamente los query parameters `toast` y `toastType` de la barra de direcciones tras capturarlos, previniendo que la notificación se vuelva a mostrar al recargar la página.
-
-### 6.3 Resolución de Destellos e Hidratación (Navbar)
-* **Hydration Safety**: Solucionamos de forma definitiva las discrepancias de hidratación en React introduciendo un estado `mounted` en el `Navbar`.
-* **Flicker de Login**: El botón "Ingresar" no se renderiza bajo ningún concepto durante el montaje inicial en el cliente. En su lugar se muestra un esqueleto animado (`pulse`) hasta que Clerk confirma si hay una sesión activa, eliminando los molestos saltos visuales.
-* **URLs de Retorno Dinámicas**: Calculamos dinámicamente el host activo en el cliente (`window.location.origin`) al interactuar con aplicaciones externas (como la Feedback App). Esto evita redirecciones de dominio incorrectas que invalidaban la sesión y forzaban al usuario a iniciar sesión nuevamente.
-
-### 6.4 Nuevo Panel de Administración (`/admin`)
-Diseñado con una interfaz B2B limpia y profesional, contiene:
-* **Destinos**: Visualización y gestión en tiempo real del catálogo de destinos corporativos (alta y desactivación lógica).
-* **Pasajeros**: Directorio integral de usuarios registrados, auditoría de estados de actividad y mapeo con IDs de Clerk.
-* **Reservas**: Monitor global de trazabilidad operativa y financiera que muestra snapshots de cotización y chofer asignado de todos los empleados.
-
-### 6.5 Limitación Técnica de Sesión (Clerk en Ecosistema)
-* **Aclaración sobre el traspaso entre Apps**: Debido a que los microservicios de este ecosistema (Rider App, Feedback App, Payments App) están desplegados en dominios o subdominios de Vercel distintos y separados, existen restricciones de seguridad del navegador (**SameSite cookies**) que impiden compartir la sesión de Clerk de forma nativa y automática al navegar entre aplicaciones.
-* Sin embargo, todas las aplicaciones se encuentran interconectadas de manera segura mediante tokens de autorización y redirecciones dinámicas con URLs de retorno, garantizando que el usuario regrese a su sesión original sin fricciones.
+* **Framework:** Next.js 15 (App Router) con TypeScript para un tipado estricto de extremo a extremo.
+* **Base de Datos:** PostgreSQL hospedado de forma distribuida y elástica en **Neon Database**.
+* **ORM:** **Prisma ORM** para el modelado relacional de datos, control de migraciones y queries declarativas optimizadas.
+* **Autenticación:** **Clerk Auth** para el manejo seguro de sesiones de usuarios y control estricto de roles (Pasajeros / Administradores).
+* **Estilos:** Tailwind CSS.
+* **Despliegue:** Vercel.
 
 ---
 
-## 7. Base de Datos y Datos Semilla (Seed)
-* **Datos Históricos Extendidos**: Para dar soporte a las métricas del negocio y cumplir con los requisitos de evaluación, ampliamos nuestro script de seed para que genere registros distribuidos de forma realista a lo largo de **tres meses de actividad**, logrando un conjunto robusto de más de 500 reservas con patrones de uso real (VIPs, días de alta demanda y cancelaciones).
+## 🧠 Desafíos Técnicos Resueltos & Arquitectura
 
+### 1. Seguridad de Frontera con API Keys en Middleware (Malla de Confianza)
+Para asegurar la comunicación e impedir fugas de información (*Data Leaks*) entre microservicios, se implementó una capa de seguridad criptográfica en el archivo `middleware.ts`. 
+* Actúa como un **API Gateway perimetral** que intercepta de forma asíncrona todas las llamadas dirigidas hacia las rutas `/api/:path*`.
+* Valida la presencia del header `x-api-key` utilizando la función nativa `timingSafeEqual` de Node.js para **mitigar ataques de análisis de tiempo (Timing Attacks)**.
+* Separa las credenciales del Core mediante tokens independientes para el servicio externo de analítica aplicando el **Principio de Menor Privilegio**.
+
+### 2. Consistencia y Persistencia Histórica mediante Snapshots Inmutables
+Uno de los mayores retos en la arquitectura distribuida fue evitar que las actualizaciones dinámicas en el microservicio de conductores (ej: cambio de chofer, modificación de patente del vehículo) alteraran de forma retroactiva el historial de viajes ya realizados y cerrados por el pasajero.
+* Se diseñó un patrón de **Snapshot Inmutable utilizando columnas JSONB** en PostgreSQL a través de Prisma.
+* Al confirmarse un viaje, el sistema inyecta un clon estático del estado del conductor (`assigned_driver_snapshot`) en la fila de la reserva, blindando la auditoría histórica frente a mutaciones externas de la base de datos.
+
+### 3. Optimización de Queries con Paginación Offset y Paralelismo
+Para el panel de administración y el monitoreo masivo de reservas, se optimizó drásticamente el consumo de recursos de los hilos de conexión de Neon Database:
+* Implementación de **Paginación Offset estructurada** mediante parámetros dinámicos `take` y `skip` para evitar lecturas de tablas completas (*Full Table Scans*).
+* Uso estratégico de **`Promise.all`** para ejecutar en paralelo la consulta de registros paginados y el conteo total de filas (`count`), reduciendo el tiempo de respuesta del servidor (TTFB) a la mitad.
+
+---
+
+## 🗂️ Endpoints Clave Expuestos por esta Aplicación
+
+Según el contrato de integración de microservicios de la plataforma:
+
+* **`GET /api/pools/:pool_id/passengers`:** El endpoint más crítico del microservicio. Funciona como el Manifiesto de Pasajeros oficial. Es consumido por la *Driver App* para armar la hoja de ruta del chofer, por la *Payments App* para ejecutar el cobro automático, y por la *Feedback App* para pre-crear las encuestas a los usuarios con estado `PAID`.
+* **`POST /api/pools/:pool_id/cancellations`:** Endpoint de escucha que permite a la *Driver App* notificar de manera reactiva la cancelación de un pool por falta de conductor asignado, forzando a nuestro sistema a pasar en cascada las reservas a estado `CANCELED`.
+
+---
+
+## 🧑‍💻 Mi Contribución en el Proyecto
+
+Como desarrollador de la **Rider App**, asumí la responsabilidad integral de:
+* Diseñar la estructura relacional de las tablas de Reservas, Destinos y Notificaciones en Prisma.
+* Desarrollar las **Server Actions** seguras (`'use server'`) para conectar los formularios interactivos del cliente con las mutaciones de la base de datos de manera invisible para el cliente.
+* Implementar el flujo completo de simulación de asignación y persistencia de estados de viaje (`AVAILABLE`, `ASSIGNED`, `LOCKED`, `COMPLETED`, `CANCELED`).
+* Estructurar el control de accesos híbrido (Sesiones de Clerk para usuarios finales y validación de tokens estáticos para procesos automáticos).
